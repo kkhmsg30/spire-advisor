@@ -156,6 +156,13 @@ public sealed class AutoPlay
 
     public void Tick(AdvisorLoop loop, double nowMs, bool paused = false)
     {
+        if (RunContext.IsCoop)
+        {
+            ResetPending();
+            _hasMousePos = false;
+            _lastClearedHoverControl = null;
+            return;
+        }
         _lastTickMs = nowMs;
 
         // Always remember the player's actual mode, character, ascension & rotating Dread flag even before F10 Auto-Play
@@ -353,7 +360,7 @@ public sealed class AutoPlay
         }
 
         ScanResult? scan = loop.LastScan;
-        if (scan == null || scan.State is ScanState.NoRun or ScanState.Multiplayer or ScanState.Busy)
+        if (scan == null || scan.State is ScanState.NoRun or ScanState.Busy)
         {
             _pendingSig = 0;
             return;
